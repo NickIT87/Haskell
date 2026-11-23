@@ -1054,6 +1054,68 @@ Confirm that these both give the correct answer for zero through four.
 
 ```agda
 -- Your code goes here
+inc : Bin → Bin
+inc ⟨⟩ = ⟨⟩ I
+inc (b O) = b I
+inc (b I) = (inc b) O
+
+inc-zero : inc (⟨⟩ O) ≡ ⟨⟩ I
+inc-zero = refl
+
+inc-one : inc (⟨⟩ I) ≡ ⟨⟩ I O
+inc-one = refl
+
+inc-two : inc (⟨⟩ I O) ≡ ⟨⟩ I I
+inc-two = refl
+
+inc-three : inc (⟨⟩ I I) ≡ ⟨⟩ I O O
+inc-three = refl
+
+inc-four : inc (⟨⟩ I O O) ≡ ⟨⟩ I O I
+inc-four = refl
+
+to : ℕ → Bin
+to zero = ⟨⟩ O
+to (suc n) = inc (to n)
+
+to-zero : to 0 ≡ ⟨⟩ O
+to-zero = refl
+
+to-one : to 1 ≡ ⟨⟩ I
+to-one = refl
+
+to-two : to 2 ≡ ⟨⟩ I O
+to-two = refl
+
+to-three : to 3 ≡ ⟨⟩ I I
+to-three = refl
+
+to-four : to 4 ≡ ⟨⟩ I O O
+to-four = refl
+
+from : Bin → ℕ
+from ⟨⟩ = 0
+from (b O) = 2 * (from b)
+from (b I) = suc (2 * (from b))
+
+from-zero : from (⟨⟩ O) ≡ 0
+from-zero = refl
+
+from-one : from (⟨⟩ I) ≡ 1
+from-one = refl
+
+from-two : from (⟨⟩ I O) ≡ 2
+from-two = refl
+
+from-three : from (⟨⟩ I I) ≡ 3
+from-three = refl
+
+from-four : from (⟨⟩ I O O) ≡ 4
+from-four = refl
+
+from-to-example : from (to 4) ≡ 4
+from-to-example = refl
+
 ```
 
 
