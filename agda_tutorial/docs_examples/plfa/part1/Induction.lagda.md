@@ -733,6 +733,19 @@ first four days using a finite story of creation, as
 
 ```agda
 -- Your code goes here
+
++-assoc-zero : ∀ (n p : ℕ) → (zero + n) + p ≡ zero + (n + p)
++-assoc-zero n p = refl
+
++-assoc-one : ∀ (n p : ℕ) → (1 + n) + p ≡ 1 + (n + p)
++-assoc-one n p = refl
+
++-assoc-two : ∀ (n p : ℕ) → (2 + n) + p ≡ 2 + (n + p)
++-assoc-two n p = refl
+
++-assoc-three : ∀ (n p : ℕ) → (3 + n) + p ≡ 3 + (n + p)
++-assoc-three n p = refl
+
 ```
 
 # Associativity with rewrite

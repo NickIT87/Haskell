@@ -78,8 +78,11 @@ successor of two; and so on.
 Write out `7` in longhand. The suggestion below loads but is, of course, incorrect.
 
 ```agda
+-- seven : ℕ
+-- seven = zero
+
 seven : ℕ
-seven = zero
+seven = suc (suc (suc (suc (suc (suc (suc zero))))))
 ```
 
 Type `C-c C-l` in Emacs to instruct Agda to re-load.
