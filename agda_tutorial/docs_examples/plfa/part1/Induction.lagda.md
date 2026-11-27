@@ -738,13 +738,13 @@ first four days using a finite story of creation, as
 +-assoc-zero n p = refl
 
 +-assoc-one : ∀ (n p : ℕ) → (1 + n) + p ≡ 1 + (n + p)
-+-assoc-one n p = refl
++-assoc-one n p = cong suc (+-assoc-zero n p)
 
 +-assoc-two : ∀ (n p : ℕ) → (2 + n) + p ≡ 2 + (n + p)
-+-assoc-two n p = refl
++-assoc-two n p = cong suc (+-assoc-one n p)
 
 +-assoc-three : ∀ (n p : ℕ) → (3 + n) + p ≡ 3 + (n + p)
-+-assoc-three n p = refl
++-assoc-three n p = cong suc (+-assoc-two n p)
 
 ```
 
@@ -921,6 +921,19 @@ is associative and commutative.
 
 ```agda
 -- Your code goes here
+
++-swap : ∀ (m n p : ℕ) → m + (n + p) ≡ n + (m + p)
++-swap m n p =
+  begin
+    m + (n + p)
+  ≡⟨ sym (+-assoc m n p) ⟩
+    (m + n) + p
+  ≡⟨ cong (_+ p) (+-comm m n) ⟩
+    (n + m) + p
+  ≡⟨ +-assoc n m p ⟩
+    n + (m + p)
+  ∎
+
 ```
 
 
