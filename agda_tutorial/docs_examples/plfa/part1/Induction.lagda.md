@@ -947,6 +947,23 @@ for all naturals `m`, `n`, and `p`.
 
 ```agda
 -- Your code goes here
+
+*-distrib-+ : ∀ (m n p : ℕ) → (m + n) * p ≡ m * p + n * p
+*-distrib-+ zero n p =
+  refl
+*-distrib-+ (suc m) n p =
+  begin
+    (suc m + n) * p
+  ≡⟨⟩
+    p + (m + n) * p
+  ≡⟨ cong (p +_) (*-distrib-+ m n p) ⟩
+    p + (m * p + n * p)
+  ≡⟨ sym (+-assoc p (m * p) (n * p)) ⟩
+    (p + m * p) + n * p
+  ≡⟨⟩
+    (suc m * p) + n * p
+  ∎
+
 ```
 
 
@@ -960,6 +977,22 @@ for all naturals `m`, `n`, and `p`.
 
 ```agda
 -- Your code goes here
+
+*-assoc : ∀ (m n p : ℕ) → (m * n) * p ≡ m * (n * p)
+*-assoc zero n p =
+  refl
+*-assoc (suc m) n p =
+  begin
+    ((suc m * n) * p)
+  ≡⟨⟩
+    ((n + m * n) * p)
+  ≡⟨ *-distrib-+ n (m * n) p ⟩
+    n * p + (m * n) * p
+  ≡⟨ cong (n * p +_) (*-assoc m n p) ⟩
+    n * p + m * (n * p)
+  ≡⟨⟩
+    suc m * (n * p)
+  ∎
 ```
 
 
@@ -974,6 +1007,63 @@ you will need to formulate and prove suitable lemmas.
 
 ```agda
 -- Your code goes here
+
+*-zeroʳ : ∀ (n : ℕ) → n * zero ≡ zero
+*-zeroʳ zero = refl
+*-zeroʳ (suc n) =
+  begin
+    suc n * zero
+  ≡⟨⟩
+    zero + n * zero
+  ≡⟨ cong (zero +_) (*-zeroʳ n) ⟩
+    zero
+  ∎
+
+*-sucʳ : ∀ (m n : ℕ) → m * suc n ≡ m + m * n
+*-sucʳ zero n = refl
+*-sucʳ (suc m) n =
+  begin
+    suc m * suc n
+  ≡⟨⟩
+    suc n + m * suc n
+  ≡⟨ cong (suc n +_) (*-sucʳ m n) ⟩
+    suc n + (m + m * n)
+  ≡⟨ sym (+-assoc (suc n) m (m * n)) ⟩
+    (suc n + m) + m * n
+  ≡⟨ cong (_+ m * n) (+-comm (suc n) m) ⟩
+    (m + suc n) + m * n
+  ≡⟨ cong (_+ m * n) (+-suc m n) ⟩
+    suc (m + n) + m * n
+  ≡⟨⟩
+    suc ((m + n) + m * n)
+  ≡⟨ cong suc (+-assoc m n (m * n)) ⟩
+    suc (m + (n + m * n))
+  ≡⟨⟩
+    suc m + (n + m * n)
+  ≡⟨⟩
+    suc m + suc m * n
+  ∎
+
+*-comm : ∀ (m n : ℕ) → m * n ≡ n * m
+*-comm m zero =
+  begin
+    m * zero
+  ≡⟨ *-zeroʳ m ⟩
+    zero
+  ≡⟨⟩
+    zero * m
+  ∎
+*-comm m (suc n) =
+  begin
+    m * suc n
+  ≡⟨ *-sucʳ m n ⟩
+    m + m * n
+  ≡⟨ cong (m +_) (*-comm m n) ⟩
+    m + n * m
+  ≡⟨⟩
+    suc n * m
+  ∎
+
 ```
 
 
@@ -987,6 +1077,10 @@ for all naturals `n`. Did your proof require induction?
 
 ```agda
 -- Your code goes here
+
+0∸n≡0 : ∀ (n : ℕ) → zero ∸ n ≡ zero
+0∸n≡0 zero = refl
+0∸n≡0 (suc n) = refl
 ```
 
 
@@ -1000,6 +1094,16 @@ for all naturals `m`, `n`, and `p`.
 
 ```agda
 -- Your code goes here
+
+∸-+-assoc : ∀ (m n p : ℕ) → (m ∸ n) ∸ p ≡ m ∸ (n + p)
+∸-+-assoc zero zero zero = refl
+∸-+-assoc zero zero (suc p) = refl
+∸-+-assoc zero (suc n) zero = refl
+∸-+-assoc zero (suc n) (suc p) = refl
+∸-+-assoc (suc m) zero p = refl
+∸-+-assoc (suc m) (suc n) p =
+  ∸-+-assoc m n p
+
 ```
 
 
@@ -1015,6 +1119,100 @@ for all `m`, `n`, and `p`.
 
 ```agda
 -- Your code goes here
+
+*-identityʳ : ∀ (m : ℕ) → m * 1 ≡ m
+*-identityʳ zero = refl
+*-identityʳ (suc m) =
+  begin
+    suc m * 1
+  ≡⟨⟩
+    1 + m * 1
+  ≡⟨ cong (1 +_) (*-identityʳ m) ⟩
+    1 + m
+  ≡⟨⟩
+    suc m
+  ∎
+
+^-distribˡ-+-* :
+  ∀ (m n p : ℕ) → m ^ (n + p) ≡ (m ^ n) * (m ^ p)
+^-distribˡ-+-* m n zero =
+  begin
+    m ^ (n + zero)
+  ≡⟨ cong (m ^_) (+-identityʳ n) ⟩
+    m ^ n
+  ≡⟨ sym (*-identityʳ (m ^ n)) ⟩
+    m ^ n * 1
+  ≡⟨⟩
+    m ^ n * (m ^ zero)
+  ∎
+^-distribˡ-+-* m n (suc p) =
+  begin
+    m ^ (n + suc p)
+  ≡⟨ cong (m ^_) (+-suc n p) ⟩
+    m ^ suc (n + p)
+  ≡⟨⟩
+    m * m ^ (n + p)
+  ≡⟨ cong (m *_) (^-distribˡ-+-* m n p) ⟩
+    m * (m ^ n * m ^ p)
+  ≡⟨ sym (*-assoc m (m ^ n) (m ^ p)) ⟩
+    (m * m ^ n) * m ^ p
+  ≡⟨ cong (_* m ^ p) (*-comm m (m ^ n)) ⟩
+    (m ^ n * m) * m ^ p
+  ≡⟨ *-assoc (m ^ n) m (m ^ p) ⟩
+    m ^ n * (m * m ^ p)
+  ≡⟨⟩
+    m ^ n * m ^ suc p
+  ∎
+
+^-distribʳ-* :
+  ∀ (m n p : ℕ) → (m * n) ^ p ≡ (m ^ p) * (n ^ p)
+^-distribʳ-* m n zero = refl
+^-distribʳ-* m n (suc p) =
+  begin
+    (m * n) ^ suc p
+  ≡⟨⟩
+    (m * n) * (m * n) ^ p
+  ≡⟨ cong ((m * n) *_) (^-distribʳ-* m n p) ⟩
+    (m * n) * (m ^ p * n ^ p)
+  ≡⟨ *-assoc m n (m ^ p * n ^ p) ⟩
+    m * (n * (m ^ p * n ^ p))
+  ≡⟨ cong (m *_) (sym (*-assoc n (m ^ p) (n ^ p))) ⟩
+    m * ((n * m ^ p) * n ^ p)
+  ≡⟨ cong (m *_) (cong (_* n ^ p) (*-comm n (m ^ p))) ⟩
+    m * ((m ^ p * n) * n ^ p)
+  ≡⟨ sym (*-assoc m (m ^ p * n) (n ^ p)) ⟩
+    (m * (m ^ p * n)) * n ^ p
+  ≡⟨ cong (_* n ^ p) (sym (*-assoc m (m ^ p) n)) ⟩
+    ((m * m ^ p) * n) * n ^ p
+  ≡⟨ *-assoc (m * m ^ p) n (n ^ p) ⟩
+    (m * m ^ p) * (n * n ^ p)
+  ≡⟨⟩
+    m ^ suc p * n ^ suc p
+  ∎
+
+^-*-assoc : ∀ (m n p : ℕ) → (m ^ n) ^ p ≡ m ^ (n * p)
+^-*-assoc m n zero =
+  begin
+    (m ^ n) ^ zero
+  ≡⟨⟩
+    1
+  ≡⟨⟩
+    m ^ zero
+  ≡⟨ cong (m ^_) (sym (*-zeroʳ n)) ⟩
+    m ^ (n * zero)
+  ∎
+^-*-assoc m n (suc p) =
+  begin
+    (m ^ n) ^ suc p
+  ≡⟨⟩
+    m ^ n * (m ^ n) ^ p
+  ≡⟨ cong (m ^ n *_) (^-*-assoc m n p) ⟩
+    m ^ n * m ^ (n * p)
+  ≡⟨ sym (^-distribˡ-+-* m n (n * p)) ⟩
+    m ^ (n + n * p)
+  ≡⟨ cong (m ^_) (sym (*-sucʳ n p)) ⟩
+    m ^ (n * suc p)
+  ∎
 ```
 
 
@@ -1040,6 +1238,60 @@ For each law: if it holds, prove; if not, give a counterexample.
 
 ```agda
 -- Your code goes here
+
+data Bin : Set where
+  ⟨⟩ : Bin
+  _O : Bin → Bin
+  _I : Bin → Bin
+
+inc : Bin → Bin
+inc ⟨⟩ = ⟨⟩ I
+inc (b O) = b I
+inc (b I) = (inc b) O
+
+to : ℕ → Bin
+to zero = ⟨⟩ O
+to (suc n) = inc (to n)
+
+from : Bin → ℕ
+from ⟨⟩ = zero
+from (b O) = 2 * from b
+from (b I) = suc (2 * from b)
+
+from-inc : ∀ (b : Bin) → from (inc b) ≡ suc (from b)
+from-inc ⟨⟩ = refl
+from-inc (b O) = refl
+from-inc (b I) =
+  begin
+    from (inc (b I))
+  ≡⟨⟩
+    2 * from (inc b)
+  ≡⟨ cong (2 *_) (from-inc b) ⟩
+    2 * suc (from b)
+  ≡⟨ *-sucʳ 2 (from b) ⟩
+    2 + 2 * from b
+  ≡⟨⟩
+    suc (suc (2 * from b))
+  ≡⟨⟩
+    suc (from (b I))
+  ∎
+
+-- Контрпример ко второму закону: эта строка имеет ведущий ноль.
+to-from-counterexample : to (from (⟨⟩ O I)) ≡ ⟨⟩ I
+to-from-counterexample = refl
+
+from-to : ∀ (n : ℕ) → from (to n) ≡ n
+from-to zero = refl
+from-to (suc n) =
+  begin
+    from (to (suc n))
+  ≡⟨⟩
+    from (inc (to n))
+  ≡⟨ from-inc (to n) ⟩
+    suc (from (to n))
+  ≡⟨ cong suc (from-to n) ⟩
+    suc n
+  ∎
 ```
 
 
