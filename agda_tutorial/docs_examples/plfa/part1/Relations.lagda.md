@@ -260,12 +260,28 @@ Give an example of a preorder that is not a partial order.
 
 ```agda
 -- Your code goes here
+
+data _≲_ : ℕ → ℕ → Set where
+  trivial : ∀ {m n : ℕ} → m ≲ n
+
 ```
 
 Give an example of a partial order that is not a total order.
 
 ```agda
 -- Your code goes here
+
+data _≼_ : ℕ → ℕ → Set where
+  refl≼ : ∀ {n : ℕ}
+        → n ≼ n
+
+  bot≼ : ∀ {n : ℕ}
+        → zero ≼ suc n
+
+-- Равенство на натуральных числах
+_≡ₙ_ : ℕ → ℕ → Set
+_≡ₙ_ = _≡_
+
 ```
 
 # Reflexivity
