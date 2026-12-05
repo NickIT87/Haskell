@@ -403,6 +403,16 @@ argument is `s≤s`.  Why is it ok to omit them?
 
 ```agda
 -- Your code goes here
+
+≤-antisym-cases : ∀ {m n : ℕ}
+  → m ≤ n
+  → n ≤ m
+    -----
+  → m ≡ n
+≤-antisym-cases z≤n z≤n =
+  refl
+≤-antisym-cases (s≤s m≤n) (s≤s n≤m) =
+  cong suc (≤-antisym-cases m≤n n≤m)
 ```
 
 
