@@ -619,6 +619,32 @@ Show that multiplication is monotonic with regard to inequality.
 
 ```agda
 -- Your code goes here
+
+*-monoʳ-≤ : ∀ (n p q : ℕ)
+  → p ≤ q
+    -------------
+  → n * p ≤ n * q
+*-monoʳ-≤ zero    p q p≤q  =  z≤n
+*-monoʳ-≤ (suc n) p q p≤q  =
+  +-mono-≤ p q (n * p) (n * q) p≤q (*-monoʳ-≤ n p q p≤q)
+
+*-monoˡ-≤ : ∀ (m n p : ℕ)
+  → m ≤ n
+    -------------
+  → m * p ≤ n * p
+*-monoˡ-≤ m n p m≤n
+  rewrite *-comm m p | *-comm n p =
+  *-monoʳ-≤ p m n m≤n
+
+*-mono-≤ : ∀ (m n p q : ℕ)
+  → m ≤ n
+  → p ≤ q
+    -------------
+  → m * p ≤ n * q
+*-mono-≤ m n p q m≤n p≤q =
+  ≤-trans
+    (*-monoˡ-≤ m n p m≤n)
+    (*-monoʳ-≤ n p q p≤q)
 ```
 
 
@@ -669,6 +695,14 @@ exercise exploits the relation between < and ≤.)
 
 ```agda
 -- Your code goes here
+
+<-trans : ∀ {m n p : ℕ}
+  → m < n
+  → n < p
+    -------
+  → m < p
+<-trans z<s       (s<s _)  =  z<s
+<-trans (s<s m<n) (s<s n<p)  =  s<s (<-trans m<n n<p)
 ```
 
 ## Exercise `trichotomy` (practice) {#trichotomy}
@@ -687,6 +721,38 @@ similar to that used for totality.
 
 ```agda
 -- Your code goes here
+
+infix 4 _>_
+
+_>_ : ℕ → ℕ → Set
+m > n = n < m
+
+data Trichotomy (m n : ℕ) : Set where
+  isLess :
+      m < n
+      ----------
+    → Trichotomy m n
+  isEqual :
+      m ≡ n
+      ----------
+    → Trichotomy m n
+  isGreater :
+      m > n
+      ----------
+    → Trichotomy m n
+
+trichotomy : ∀ (m n : ℕ) → Trichotomy m n
+trichotomy zero    zero     =  isEqual refl
+trichotomy zero    (suc n)  =  isLess z<s
+trichotomy (suc m) zero     =  isGreater z<s
+trichotomy (suc m) (suc n) with trichotomy m n
+... | isLess m<n =
+  isLess (s<s m<n)
+... | isEqual m≡n =
+  isEqual (cong suc m≡n)
+... | isGreater n<m =
+  isGreater (s<s n<m)
+
 ```
 
 ## Exercise `+-mono-<` (practice) {#plus-mono-less}
@@ -696,6 +762,32 @@ As with inequality, some additional definitions may be required.
 
 ```agda
 -- Your code goes here
+
++-monoʳ-< : ∀ (n p q : ℕ)
+  → p < q
+    -------------
+  → n + p < n + q
++-monoʳ-< zero    p q p<q  =  p<q
++-monoʳ-< (suc n) p q p<q  =
+  s<s (+-monoʳ-< n p q p<q)
+
++-monoˡ-< : ∀ (m n p : ℕ)
+  → m < n
+    -------------
+  → m + p < n + p
++-monoˡ-< m n p m<n
+  rewrite +-comm m p | +-comm n p =
+  +-monoʳ-< p m n m<n
+
++-mono-< : ∀ (m n p q : ℕ)
+  → m < n
+  → p < q
+    -------------
+  → m + p < n + q
++-mono-< m n p q m<n p<q =
+  <-trans
+    (+-monoˡ-< m n p m<n)
+    (+-monoʳ-< n p q p<q)
 ```
 
 ## Exercise `≤→<, <→≤` (recommended) {#leq-iff-less}
