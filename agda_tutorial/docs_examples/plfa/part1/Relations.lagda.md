@@ -796,6 +796,28 @@ Show that `suc m ≤ n` implies `m < n`, and conversely.
 
 ```agda
 -- Your code goes here
+
+<→≤ : ∀ {m n : ℕ}
+  → m < n
+    -------------
+  → suc m ≤ n
+<→≤ z<s           =  s≤s z≤n
+<→≤ (s<s m<n)     =  s≤s (<→≤ m<n)
+
+≤→<-helper : ∀ {m n : ℕ}
+  → m ≤ n
+    -------------
+  → m < suc n
+≤→<-helper z≤n       =  z<s
+≤→<-helper (s≤s m≤n) =  s<s (≤→<-helper m≤n)
+
+≤→< : ∀ {m n : ℕ}
+  → suc m ≤ n
+    -------------
+  → m < n
+≤→< {m} {zero}  ()
+≤→< {m} {suc n} (s≤s m≤n) =
+  ≤→<-helper m≤n
 ```
 
 ## Exercise `<-trans-revisited` (practice) {#less-trans-revisited}
@@ -806,6 +828,22 @@ the fact that inequality is transitive.
 
 ```agda
 -- Your code goes here
+
+≤-suc : ∀ {n : ℕ}
+  → n ≤ suc n
+≤-suc {zero}    =  z≤n
+≤-suc {suc n}   =  s≤s ≤-suc
+
+<-trans-revisited : ∀ {m n p : ℕ}
+  → m < n
+  → n < p
+    -------
+  → m < p
+<-trans-revisited m<n n<p =
+  ≤→<
+    (≤-trans
+      (≤-trans (<→≤ m<n) ≤-suc)
+      (<→≤ n<p))
 ```
 
 
